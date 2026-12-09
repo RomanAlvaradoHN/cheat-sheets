@@ -232,6 +232,23 @@ ORDER BY t.schemaname, t.tablename
 ```
 
 
+
+# DATABASE OPERATIONS
+
+## Rotate postresql user password
+
+1. Create a second user with the same privileges of the original:
+	```sql
+	CREATE USER myuser2 WITH PASSWORD 'ChangeThisValueForASecureOne' INHERIT;
+	GRANT myuser TO myuser2;
+	```  
+
+2. Update the values in AWS Secrets Manager.
+3. Update the .env files in s3
+4. Update services.
+
+
+
 # DATABASE MIGRATION
 
 Before execute this commands, ensure you have installed the required cli tools:  
@@ -254,7 +271,7 @@ Go to [this link](https://www.postgresql.org/download/) to see official informat
 	```
 
 
-## EXPORT SOURCE DATA
+## Export source data
 
 ``` bash
 pg_dump -h <hostname> -p 5432 -U <username> -Fc -b -v -f <dumpfilelocation.sql> -d  <database_name>
@@ -271,7 +288,7 @@ Where:
 |-f   | Dump file path.                                                                |
 
 
-## CREATE TARGET DATABASE  
+## Create target database  
 
 ``` bash
 #First, login to your target database server.
@@ -293,7 +310,7 @@ create database migrated_database;
 
 
 
-## IMPORT DUMP FILES  
+## Import dump files  
 
 ``` bash
 pg_restore -v -h <hostname> -U <username> -d <database_name> -j 2 <dumpfilelocation.sql>
@@ -310,9 +327,9 @@ Where:
 
 
 
-## MIGRATE DATABASE ROLES AND USERS  
+## Migrate database roles and users  
 
-### EXPORT  
+### Export  
 
 ``` bash
 pg_dumpall -U <username> -h <hostname>  -f <dumpfilelocation.sql> --no-role-passwords -g
@@ -327,7 +344,7 @@ where:
 |-g        | Dump only global objects (roles and tablespaces), no databases.             |
 
 
-### IMPORT  
+### Import  
 
 ``` bash
 psql -h <hostname> -U <username> -d <database_name> -f <dumpfilelocation.sql>
