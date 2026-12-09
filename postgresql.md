@@ -92,7 +92,7 @@ grant select, insert, update, delete on all tables in schema public to [rolename
 grant select on all sequences in schema public to [rolename];
 ```
 
-#### Grant default privileges  
+### Grant default privileges  
 
 [You can also take a look of `pg_read_all_data`, `pg_write_all_data` predefined roles.](https://www.postgresql.org/docs/current/predefined-roles.html)
 
@@ -105,19 +105,6 @@ grant select, insert, update, delete on tables to [rolename];
 alter default privileges for role [owner-role] in schema public  
 grant select, insert, update, delete on tables to [rolename];
 ```  
-
-#### Enable IAM authentication  
-
-Go to [this link](https://docs.aws.amazon.com/es_es/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.DBAccounts.html) to see official information about the **user grant**.
-
-Go to [this link](https://docs.aws.amazon.com/es_es/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.IAMPolicy.html) to see official information about the **IAM policy**.
-
-``` sql
-GRANT rds_iam TO db_userx;
-```  
-
-
-
 
 
 ## Revoke
@@ -136,6 +123,20 @@ revoke usage on schema [schema_name] from [rolename];
 -- To revoke CRUD privilege:
 revoke select, insert, update, delete on all tables in schema public from [rolename];
 ```
+
+
+# ENABLE IAM AUTHENTICATION  
+
+Go to [this link](https://docs.aws.amazon.com/es_es/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.DBAccounts.html) to see official information about the **user grant**.
+
+Go to [this link](https://docs.aws.amazon.com/es_es/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.IAMPolicy.html) to see official information about the **IAM policy**.
+
+``` sql
+GRANT rds_iam TO db_userx;
+```  
+
+
+
 
 
 # CUSTOM QUERIES
