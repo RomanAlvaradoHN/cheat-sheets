@@ -139,9 +139,32 @@ GRANT rds_iam TO db_userx;
 
 
 
-# CUSTOM QUERIES
+# AUDITORY QUERIES
+
+---
+```SQL
+--To see users current user conections
+select
+    pid,
+    usename,
+    datname,
+    application_name,
+    client_addr,
+    client_port,
+    backend_start,
+    state,
+    state_change,
+    query_start,
+    now() - query_start as query_duration,
+    query
+from pg_stat_activity
+where usename = 'root_admin'
+    and pid <> pg_backend_pid()
+order by backend_start desc;
+```
 
 
+---
 ``` sql
 --To see users and which databses they are allowed to connect:
 select 
@@ -160,6 +183,7 @@ order by
 ;
 ```
 
+---
 ``` sql
 -- To see which tables a user have grants:
 select schemaname, tablename  
@@ -171,7 +195,7 @@ order by tablename
 ;
 ```
 
-
+---
 ``` sql
 --To see user CRUD permissions on tables:
 select 
@@ -187,7 +211,7 @@ where
 ;
 ```
 
-
+---
 ``` sql
 --To see user membership:
 select 
@@ -202,6 +226,7 @@ where
 ;
 ```
 
+---
 ``` sql
 --To see user grants:
 select has_schema_privilege('[rolename]', '[schema]', 'USAGE');
