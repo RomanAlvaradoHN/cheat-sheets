@@ -267,3 +267,22 @@ CREATE DATABASE destination_db_name FROM INTEGRATION 'integration_id';
 --Create destination database (AURORA)
 CREATE DATABASE "destination_db_name" FROM INTEGRATION 'integration_id' DATABASE "named_db";
 ```
+
+
+```sql
+SELECT
+  s.process AS pid,
+  TRIM(s.user_name) AS username,
+  TRIM(s.db_name) AS datname,
+  s.starttime AS backend_start,
+  r.status AS state,
+  r.starttime AS query_start,
+  GETDATE() - r.starttime AS query_duration,
+  TRIM(r.query) AS query
+FROM stv_sessions s
+LEFT JOIN stv_recents r
+  ON s.process = r.pid
+WHERE TRIM(s.user_name) = 'root_admin'
+  AND s.process <> pg_backend_pid()
+ORDER BY s.starttime DESC;
+```
