@@ -1,38 +1,46 @@
-# LINUX USERS AND GROUPS MANAGEMENT  
+# UTILITY COMMANDS
+
+```bash
+# Generate a 32-byte (64-character) random hex secret
+echo "$(openssl rand -hex 32)"
+```
+
+
+# LINUX USERS AND GROUPS MANAGEMENT 
 
 ## USERS
 
 ### CREATE USER  
 
 ```bash
-#create user, home directory and comment
+# create user, home directory and comment
 sudo useradd -s /bin/bash -m -c "[comment]" [username]
 ```  
 
 ```bash
-#create user only
+# create user only
 sudo useradd -s /bin/bash [username]
 ```  
 
 ```bash
-#create user and home directory (-m)
+# create user and home directory (-m)
 sudo useradd -s /bin/bash -m [username]
 ```  
 
 ```bash
-#set user password
+# set user password
 sudo passwd [username]
 ```  
 
 ### DELETE USER  
 
 ```bash
-#delete user only
+# delete user only
 sudo userdel [username]
 ```  
 
 ```bash
-#delete user and home directory
+# delete user and home directory
 sudo userdel -r [username]
 ```  
 

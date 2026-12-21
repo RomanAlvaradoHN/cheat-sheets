@@ -22,9 +22,15 @@ Go to [this link](https://towardsthecloud.com/blog/amazon-ecs-execute-command-ac
 
 ## Get Secrets
 ```bash
- aws secretsmanager get-secret-value \
---secret-id ${{ inputs.environment }}/${{ inputs.app-name }} \
+aws secretsmanager get-secret-value \
+--secret-id ${{ inputs.secret-name }} \
 --query SecretString \
 --output text | jq -r 'to_entries | .[] | "\(.key)=\(.value)"' \
-> ${{ inputs.app-name }}.env
+> secrets.env
 ```
+
+## Send files to S3 Bucket
+```bash
+aws s3 cp  secrets.env ${{ inputs.s3-envs-uri }}${{ inputs.app-name }}/secrets.env
+```
+
