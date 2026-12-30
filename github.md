@@ -45,3 +45,18 @@ git fetch origin main
 
 * **`..` (two dots):** Compares the exact end states of two points in history. If `main` received new commits after you created your branch, they will show up as differences.
 * **`...` (three dots):** Finds the common ancestor (*merge base*) between both branches and displays only the changes you made in your branch.
+
+## Signed commits
+1. Ensure you have your ssh keys.
+   
+2. Activate the signed commits in your local machine
+  ```bash
+  git config gpg.format ssh
+  git config user.signingkey ~/.ssh/<your-key.pub>
+  git config commit.gpgsign true
+  ```
+
+1. Add <yout-key.pub> to github.
+
+2. Verify with this url:
+  `https://api.github.com/users/<your-github-user>/ssh_signing_keys`
