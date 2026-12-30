@@ -47,7 +47,11 @@ git fetch origin main
 * **`...` (three dots):** Finds the common ancestor (*merge base*) between both branches and displays only the changes you made in your branch.
 
 ## Signed commits
-1. Ensure you have your ssh keys.
+1. Ensure you have your ssh keys. If you don't, you can create them with:
+   ```bash
+   # Use your work email as the label
+   ssh-keygen -t ed25519 -C "<your-work-email>" -f ~/.ssh/<your-keys-name>
+   ```
    
 2. Activate the signed commits in your local machine
   ```bash
