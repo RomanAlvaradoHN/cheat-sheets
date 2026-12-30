@@ -92,7 +92,7 @@ grant select, insert, update, delete on all tables in schema public to [rolename
 grant select on all sequences in schema public to [rolename];
 ```
 
-#### Grant default privileges  
+### Grant default privileges  
 
 [You can also take a look of `pg_read_all_data`, `pg_write_all_data` predefined roles.](https://www.postgresql.org/docs/current/predefined-roles.html)
 
@@ -105,19 +105,6 @@ grant select, insert, update, delete on tables to [rolename];
 alter default privileges for role [owner-role] in schema public  
 grant select, insert, update, delete on tables to [rolename];
 ```  
-
-#### Enable IAM authentication  
-
-Go to [this link](https://docs.aws.amazon.com/es_es/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.DBAccounts.html) to see official information about the **user grant**.
-
-Go to [this link](https://docs.aws.amazon.com/es_es/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.IAMPolicy.html) to see official information about the **IAM policy**.
-
-``` sql
-GRANT rds_iam TO db_userx;
-```  
-
-
-
 
 
 ## Revoke
@@ -138,9 +125,46 @@ revoke select, insert, update, delete on all tables in schema public from [rolen
 ```
 
 
-# CUSTOM QUERIES
+# ENABLE IAM AUTHENTICATION  
+
+Go to [this link](https://docs.aws.amazon.com/es_es/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.DBAccounts.html) to see official information about the **user grant**.
+
+Go to [this link](https://docs.aws.amazon.com/es_es/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.IAMPolicy.html) to see official information about the **IAM policy**.
+
+``` sql
+GRANT rds_iam TO db_userx;
+```  
 
 
+
+
+
+# AUDITORY QUERIES
+
+---
+```SQL
+--To see users current user conections
+select
+    pid,
+    usename,
+    datname,
+    application_name,
+    client_addr,
+    client_port,
+    backend_start,
+    state,
+    state_change,
+    query_start,
+    now() - query_start as query_duration,
+    query
+from pg_stat_activity
+where usename = 'root_admin'
+    and pid <> pg_backend_pid()
+order by backend_start desc;
+```
+
+
+---
 ``` sql
 --To see users and which databses they are allowed to connect:
 select 
@@ -159,6 +183,7 @@ order by
 ;
 ```
 
+---
 ``` sql
 -- To see which tables a user have grants:
 select schemaname, tablename  
@@ -170,7 +195,7 @@ order by tablename
 ;
 ```
 
-
+---
 ``` sql
 --To see user CRUD permissions on tables:
 select 
@@ -186,7 +211,7 @@ where
 ;
 ```
 
-
+---
 ``` sql
 --To see user membership:
 select 
@@ -201,6 +226,7 @@ where
 ;
 ```
 
+---
 ``` sql
 --To see user grants:
 select has_schema_privilege('[rolename]', '[schema]', 'USAGE');
@@ -231,6 +257,23 @@ ORDER BY t.schemaname, t.tablename
 ```
 
 
+
+# DATABASE OPERATIONS
+
+## Rotate postresql user password
+
+1. Create a second user with the same privileges of the original:
+	```sql
+	CREATE USER myuser2 WITH PASSWORD 'ChangeThisValueForASecureOne' INHERIT;
+	GRANT myuser TO myuser2;
+	```  
+
+2. Update the values in AWS Secrets Manager.
+3. Update the .env files in s3
+4. Update services.
+
+
+
 # DATABASE MIGRATION
 
 Before execute this commands, ensure you have installed the required cli tools:  
@@ -253,7 +296,7 @@ Go to [this link](https://www.postgresql.org/download/) to see official informat
 	```
 
 
-## EXPORT SOURCE DATA
+## Export source data
 
 ``` bash
 pg_dump -h <hostname> -p 5432 -U <username> -Fc -b -v -f <dumpfilelocation.sql> -d  <database_name>
@@ -270,7 +313,7 @@ Where:
 |-f   | Dump file path.                                                                |
 
 
-## CREATE TARGET DATABASE  
+## Create target database  
 
 ``` bash
 #First, login to your target database server.
@@ -292,7 +335,7 @@ create database migrated_database;
 
 
 
-## IMPORT DUMP FILES  
+## Import dump files  
 
 ``` bash
 pg_restore -v -h <hostname> -U <username> -d <database_name> -j 2 <dumpfilelocation.sql>
@@ -309,9 +352,9 @@ Where:
 
 
 
-## MIGRATE DATABASE ROLES AND USERS  
+## Migrate database roles and users  
 
-### EXPORT  
+### Export  
 
 ``` bash
 pg_dumpall -U <username> -h <hostname>  -f <dumpfilelocation.sql> --no-role-passwords -g
@@ -326,7 +369,7 @@ where:
 |-g        | Dump only global objects (roles and tablespaces), no databases.             |
 
 
-### IMPORT  
+### Import  
 
 ``` bash
 psql -h <hostname> -U <username> -d <database_name> -f <dumpfilelocation.sql>
